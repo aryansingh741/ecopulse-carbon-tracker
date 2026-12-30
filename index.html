@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EcoPulse — Campus Energy & Carbon Footprint Tracker</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-icon">🌱</span>
+        <div>
+          <h1>EcoPulse</h1>
+          <p>Carbon & Energy Tracker</p>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <button class="nav-btn active" data-view="dashboard">Dashboard</button>
+        <button class="nav-btn" data-view="log">Log Usage</button>
+        <button class="nav-btn" data-view="history">History & Audit</button>
+        <button class="nav-btn" data-view="tips">Smart Insights</button>
+      </nav>
+
+      <div class="sidebar-card">
+        <label for="monthlyGoal">Monthly CO₂e Goal (kg)</label>
+        <input type="number" id="monthlyGoal" min="10" max="5000" step="10" value="180" />
+        <button id="saveGoalBtn" class="btn btn-secondary btn-sm">Update Goal</button>
+      </div>
+
+      <div class="sidebar-footer">
+        <button id="exportCsvBtn" class="btn btn-outline btn-sm">Export CSV</button>
+        <button id="seedDemoBtn" class="btn btn-ghost btn-sm">Reset Demo Data</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h2 id="viewTitle">Sustainability Dashboard</h2>
+          <p class="subtitle">Track electricity, commute, water, and waste emissions with real-time CO₂e factors.</p>
+        </div>
+        <div class="topbar-actions">
+          <span class="pill" id="statusPill">Goal On Track</span>
+        </div>
+      </header>
+
+      <!-- DASHBOARD -->
+      <section id="view-dashboard" class="view active">
+        <div class="kpi-grid">
+          <article class="kpi-card">
+            <span class="kpi-label">Total CO₂e (Last 30 Days)</span>
+            <strong class="kpi-value" id="kpiTotal">0 kg</strong>
+            <span class="kpi-sub" id="kpiGoalPct">0% of monthly goal</span>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-label">Electricity Footprint</span>
+            <strong class="kpi-value" id="kpiElectricity">0 kg</strong>
+            <span class="kpi-sub">0.82 kg CO₂e / kWh (IN grid)</span>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-label">Highest Impact Category</span>
+            <strong class="kpi-value" id="kpiTopCategory">—</strong>
+            <span class="kpi-sub" id="kpiTopShare">Log entries to analyze</span>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-label">Trees Needed to Offset</span>
+            <strong class="kpi-value" id="kpiTrees">0</strong>
+            <span class="kpi-sub">Based on 21 kg CO₂ / tree / yr</span>
+          </article>
+        </div>
+
+        <div class="goal-bar-card">
+          <div class="goal-bar-header">
+            <span>Monthly Emission Budget Progress</span>
+            <span id="goalProgressText">0 / 180 kg CO₂e</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="goalProgressFill" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div class="charts-grid">
+          <article class="panel">
+            <div class="panel-header">
+              <h3>Emissions by Category (kg CO₂e)</h3>
+              <span class="badge">Live SVG Chart</span>
+            </div>
+            <div id="categoryChart" class="chart-box"></div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-header">
+              <h3>Recent Daily Trend (kg CO₂e)</h3>
+              <span class="badge">Last 7 Entries</span>
+            </div>
+            <div id="trendChart" class="chart-box"></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- LOG USAGE -->
+      <section id="view-log" class="view">
+        <div class="split-grid">
+          <article class="panel">
+            <h3>Add New Resource Usage Entry</h3>
+            <p class="muted">Emission factors follow standard India CEA grid & IPCC activity benchmarks.</p>
+            <form id="usageForm" class="form">
+              <div class="form-row">
+                <label>Date
+                  <input type="date" id="entryDate" required />
+                </label>
+                <label>Category
+                  <select id="entryCategory" required>
+                    <option value="electricity">Electricity (kWh)</option>
+                    <option value="petrol">Petrol Commute (km)</option>
+                    <option value="bus">Public Bus (km)</option>
+                    <option value="water">Water Usage (liters)</option>
+                    <option value="waste">Non-Recycled Waste (kg)</option>
+                    <option value="meals">High-Carbon Meals (count)</option>
+                  </select>
+                </label>
+              </div>
+              <div class="form-row">
+                <label>Location / Zone
+                  <select id="entryZone">
+                    <option>Hostel Room</option>
+                    <option>Computer Lab</option>
+                    <option>Daily Commute</option>
+                    <option>Campus Canteen</option>
+                    <option>Academic Block</option>
+                  </select>
+                </label>
+                <label id="amountLabel">Amount (kWh)
+                  <input type="number" id="entryAmount" min="0.1" step="0.1" placeholder="e.g. 6.5" required />
+                </label>
+              </div>
+              <label>Notes (optional)
+                <input type="text" id="entryNote" placeholder="e.g. AC usage during afternoon coding session" />
+              </label>
+              <div class="estimate-box">
+                Estimated footprint: <strong id="liveEstimate">0.00 kg CO₂e</strong>
+              </div>
+              <button type="submit" class="btn btn-primary">Add Entry to Tracker</button>
+            </form>
+          </article>
+
+          <article class="panel">
+            <h3>Emission Factors Reference</h3>
+            <ul class="factor-list">
+              <li><span>Electricity (IN Grid)</span><strong>0.82 kg / kWh</strong></li>
+              <li><span>Petrol Two-Wheeler/Car</span><strong>0.19 kg / km</strong></li>
+              <li><span>Public Bus Transit</span><strong>0.08 kg / km</strong></li>
+              <li><span>Treated Water Supply</span><strong>0.0003 kg / L</strong></li>
+              <li><span>Landfill Waste</span><strong>0.58 kg / kg</strong></li>
+              <li><span>Non-Veg / Heavy Meal</span><strong>2.50 kg / meal</strong></li>
+            </ul>
+            <div class="info-callout">
+              <strong>Why it matters:</strong> Measuring campus habits quantifies where small changes—like switching 20% of solo commutes to bus transit—deliver the largest emissions savings.
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- HISTORY -->
+      <section id="view-history" class="view">
+        <article class="panel">
+          <div class="panel-header">
+            <h3>Logged Activities</h3>
+            <div class="inline-filters">
+              <select id="filterCategory">
+                <option value="all">All Categories</option>
+                <option value="electricity">Electricity</option>
+                <option value="petrol">Petrol Commute</option>
+                <option value="bus">Public Bus</option>
+                <option value="water">Water</option>
+                <option value="waste">Waste</option>
+                <option value="meals">Meals</option>
+              </select>
+              <button id="clearAllBtn" class="btn btn-danger btn-sm">Clear All</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Category</th>
+                  <th>Zone</th>
+                  <th>Quantity</th>
+                  <th>CO₂e (kg)</th>
+                  <th>Notes</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="historyBody"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <!-- SMART INSIGHTS -->
+      <section id="view-tips" class="view">
+        <article class="panel">
+          <h3>Personalized Reduction Insights</h3>
+          <p class="muted">Auto-generated from your highest emission contributors and recent spike detection.</p>
+          <div id="insightsList" class="insights-grid"></div>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
